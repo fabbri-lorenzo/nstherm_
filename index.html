@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NSTherm · neutron star cooling in Julia</title>
+  <meta name="description" content="NSTherm: thermal evolution of isolated neutron stars in Julia, with modular microphysics, axion emission and gradients by automatic differentiation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top">NSTherm</a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#quickstart">Quick start</a></li>
+      <li><a href="#validation">Validation</a></li>
+      <li><a href="#cite">Cite</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-text" id="top">
+    <h1>NSTherm</h1>
+    <p class="lede">Thermal evolution of isolated neutron stars in Julia. General-relativistic heat transport on a TOV background, modular microphysics, axion emission, and gradients by automatic differentiation.</p>
+    <p class="actions">
+      <a class="button primary" href="https://github.com/fabbri-lorenzo/NSTherm/archive/refs/heads/main.zip">Download NSTherm (.zip)</a>
+      <a class="button" href="https://github.com/fabbri-lorenzo/NSTherm">Source code on GitHub</a>
+    </p>
+    <p class="meta">Version 0.6.1-dev, MIT licence, runs on Julia 1.10 or newer</p>
+  </div>
+
+  <figure class="curve">
+    <svg viewBox="-80 -30 1120 500" role="img" aria-labelledby="curve-title curve-desc">
+      <title id="curve-title">Cooling curve computed with NSTherm</title>
+      <desc id="curve-desc">Redshifted surface temperature falls from about 2.8 million kelvin at 1 year to about 9 thousand kelvin at 700 thousand years, with a steep drop near 100 thousand years when photon emission takes over.</desc>
+      <defs>
+        <linearGradient id="thermal" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0"    stop-color="#FFF4D6"/>
+          <stop offset="0.45" stop-color="#FFC46B"/>
+          <stop offset="0.8"  stop-color="#F26B3A"/>
+          <stop offset="1"    stop-color="#A8203A"/>
+        </linearGradient>
+      </defs>
+
+      <!-- axes and grid -->
+      <g class="grid">
+        <line x1="0" y1="88.9"  x2="1000" y2="88.9"/>
+        <line x1="0" y1="237.0" x2="1000" y2="237.0"/>
+        <line x1="0" y1="385.2" x2="1000" y2="385.2"/>
+      </g>
+      <g class="axis">
+        <line x1="0" y1="410" x2="1000" y2="410"/>
+        <text x="0"      y="440">1</text>
+        <text x="166.7"  y="440">10</text>
+        <text x="333.3"  y="440">10²</text>
+        <text x="500"    y="440">10³</text>
+        <text x="666.7"  y="440">10⁴</text>
+        <text x="833.3"  y="440">10⁵</text>
+        <text x="1000"   y="440">10⁶</text>
+        <text class="label" x="500" y="470">age (years)</text>
+        <text class="ylab" x="-14" y="93">10⁶ K</text>
+        <text class="ylab" x="-14" y="241">10⁵ K</text>
+        <text class="ylab" x="-14" y="389">10⁴ K</text>
+      </g>
+
+      <!-- NSTherm curve: APR 1.4 Msun, Cas A pairing model, Tc,max(3P2) = 5.5e8 K -->
+      <path class="cooling" pathLength="1" d="M0.0,22.7 L7.3,22.9 L14.6,23.1 L22.0,23.2 L29.3,23.4 L36.6,23.6 L43.9,23.7 L51.3,23.9 L58.6,24.1 L65.9,24.2 L73.2,24.4 L80.6,24.6 L87.9,24.7 L95.2,24.9 L102.5,25.1 L109.9,25.2 L117.2,25.4 L124.5,25.7 L131.8,25.9 L139.2,26.2 L146.5,26.5 L153.8,26.8 L161.1,27.1 L168.5,27.4 L175.8,27.8 L183.1,28.3 L190.4,28.7 L197.8,29.3 L205.1,29.8 L212.4,30.4 L219.7,31.0 L227.1,31.6 L234.4,32.3 L241.7,33.0 L249.0,33.7 L256.4,34.5 L263.7,35.3 L271.0,36.1 L278.3,37.0 L285.7,37.9 L293.0,38.8 L300.3,39.8 L307.6,40.7 L315.0,41.6 L322.3,42.5 L329.6,43.4 L336.9,44.3 L344.3,45.2 L351.6,46.0 L358.9,46.8 L366.2,47.6 L373.6,48.3 L380.9,49.0 L388.2,49.7 L395.5,50.3 L402.9,51.0 L410.2,51.6 L417.5,52.1 L424.8,52.7 L432.2,53.4 L439.5,54.3 L446.8,55.4 L454.1,56.7 L461.5,58.4 L468.8,60.3 L476.1,62.3 L483.4,64.3 L490.8,66.3 L498.1,68.1 L505.4,69.9 L512.7,71.4 L520.1,72.9 L527.4,74.3 L534.7,75.5 L542.0,76.7 L549.4,77.8 L556.7,78.8 L564.0,79.8 L571.3,80.7 L578.7,81.5 L586.0,82.4 L593.3,83.2 L600.6,83.9 L607.9,84.7 L615.3,85.4 L622.6,86.1 L629.9,86.7 L637.2,87.4 L644.6,88.0 L651.9,88.6 L659.2,89.2 L666.5,89.9 L673.9,90.5 L681.2,91.1 L688.5,91.7 L695.8,92.3 L703.2,92.9 L710.5,93.5 L717.8,94.2 L725.1,94.8 L732.5,95.5 L739.8,96.3 L747.1,97.0 L754.4,97.9 L761.8,98.7 L769.1,99.7 L776.4,100.8 L783.7,102.0 L791.1,103.4 L798.4,105.0 L805.7,106.9 L813.0,109.1 L820.4,112.0 L827.7,115.7 L835.0,121.1 L842.3,129.4 L849.7,143.0 L857.0,162.0 L864.3,182.6 L871.6,202.4 L879.0,220.8 L886.3,237.8 L893.6,253.6 L900.9,268.5 L908.3,282.6 L915.6,296.0 L922.9,308.9 L930.2,321.4 L937.6,333.5 L944.9,345.2 L952.2,356.7 L959.5,367.9 L966.9,378.9 L974.2,389.8"/>
+
+      <!-- Cas A marker at 340 yr -->
+      <g class="marker">
+        <circle cx="422.4" cy="52.5" r="6"/>
+        <line x1="422.4" y1="62" x2="422.4" y2="150"/>
+        <text x="432" y="146">Cas A, ≈ 340 yr</text>
+      </g>
+    </svg>
+    <figcaption>Redshifted surface temperature of a 1.4 M☉ star (APR equation of state, superfluid core with the pairing model used for Cas A), computed with NSTherm.</figcaption>
+  </figure>
+</header>
+
+<main>
+
+  <section id="about">
+    <h2>What NSTherm does</h2>
+    <p>NSTherm solves the heat equation inside a neutron star, from birth to a few million years, and returns the surface temperature and the luminosity of every emission process. It was written from the published physics; NSCool is used only as a numerical reference.</p>
+
+    <dl class="features">
+      <div>
+        <dt>Structure</dt>
+        <dd>TOV stars from tabulated equations of state: NSCool-format tables, CompOSE, and the BSk family (BSk21–25). Lagrangian grid in baryon number.</dd>
+      </div>
+      <div>
+        <dt>Neutrino emission</dt>
+        <dd>Modified and direct Urca, nucleon bremsstrahlung, plasmon decay, electron–ion bremsstrahlung, Cooper-pair breaking and formation.</dd>
+      </div>
+      <div>
+        <dt>Superfluidity</dt>
+        <dd>Neutron ¹S₀ and ³P₂, proton ¹S₀, with Gaussian, Kaminker and tabulated gaps, including the 26 models of Ho et al. (2015).</dd>
+      </div>
+      <div>
+        <dt>Axions</dt>
+        <dd>Axion–nucleon couplings (KSVZ, DFSZ) for bremsstrahlung, Urca and pair processes, and axion–electron bremsstrahlung in the crust. Axion luminosity is tallied apart from neutrinos.</dd>
+      </div>
+      <div>
+        <dt>Transport and envelope</dt>
+        <dd>Electron, muon and neutron conductivities in core and crust; PCY97 and BPY16 envelopes.</dd>
+      </div>
+      <div>
+        <dt>Inference</dt>
+        <dd>Gradients of the cooling curve by automatic differentiation, a fast isothermal reduced model, and an example Bayesian fit of the axion decay constant.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <ol class="steps">
+      <li>Install <a href="https://julialang.org/downloads/">Julia</a> 1.10 or newer.</li>
+      <li><a href="https://github.com/fabbri-lorenzo/NSTherm/archive/refs/heads/main.zip">Download NSTherm</a> and unzip it, or clone it:
+        <pre><code>git clone https://github.com/fabbri-lorenzo/NSTherm.git</code></pre>
+      </li>
+      <li>Open Julia in the NSTherm folder and install the dependencies:
+        <pre><code>julia&gt; ] activate .
+(NSTherm) pkg&gt; instantiate
+(NSTherm) pkg&gt; test</code></pre>
+      </li>
+    </ol>
+  </section>
+
+  <section id="quickstart">
+    <h2>Quick start</h2>
+    <p>A 1.4 M☉ APR star with pairing, then the same star with KSVZ axions at f<sub>a</sub> = 3 × 10⁸ GeV.</p>
+    <div class="code">
+      <button class="copy" type="button" data-target="qs">Copy</button>
+<pre><code id="qs">using NSTherm
+
+eos   = read_nscool_eos("NSCool/EOS/APR_EOS_Cat.dat"; name = "APR_Cat")
+star  = tov_for_mass(eos, 1.4)                 # R = 11.60 km
+grid  = make_grid(star; ncell = 150, rho_b = 1e10)
+
+sf = Superfluidity(n1S0 = GaussianGap(1e10, 0.8, 0.4),
+                   n3P2 = :a, p1S0 = :CCDK)
+physics = standard_physics(superfluidity = sf,
+                           envelope = PCY97Envelope(eta = 0.0))
+res = evolve(ThermalModel(grid, physics);
+             ages_yr = 10 .^ range(0, 6.5, length = 27))
+
+res.Ts_inf, res.L_photon, res.L[:neutrino]     # time series
+
+# axions
+ax  = standard_physics(superfluidity = sf, envelope = PCY97Envelope(eta = 0.0),
+                       axion = ksvz_couplings(3e8), axion_prescription = :thesis)
+rax = evolve(ThermalModel(grid, ax); ages_yr = 10 .^ range(0, 6, length = 25))
+rax.L[:axion]                                   # axion luminosity at infinity
+write_result("run", rax)                        # run.tsv + run.toml</code></pre>
+    </div>
+  </section>
+
+  <section id="validation">
+    <h2>Validation</h2>
+    <p>Each benchmark folder in the repository contains its inputs, tables and the script that reproduces it.</p>
+
+    <div class="gallery">
+      <figure>
+        <img src="images/nscool_comparison.png" alt="Surface temperature against age for six neutron stars, NSTherm as lines and NSCool as circles" loading="lazy">
+        <figcaption><strong>Against NSCool.</strong> NSTherm (lines) and NSCool (circles) for six stars with three equations of state, from slow to fast cooling. The two codes agree within a few per cent; the largest difference, up to 8 %, is around 100 yr.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/axion_buschmann2022.png" alt="NSTherm neutrino, axion and photon luminosities, computed with the time steps of the published run, drawn over Figure 2 of Buschmann et al. 2022" loading="lazy">
+        <figcaption><strong>Axions, Buschmann et al. (2022), Fig. 2.</strong> NSTherm, run with the time steps of the published calculation, over the published curves, BSk22 1.0 M☉. Up to a few thousand years the neutrino and photon luminosities agree within about 0.03 dex, and the axion luminosity is about 0.06 dex (15 %) lower.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="cite">
+    <h2>Cite</h2>
+    <p>If you use NSTherm in your work, please cite it as:</p>
+    <div class="code">
+      <button class="copy" type="button" data-target="bib">Copy</button>
+<pre><code id="bib">@software{fabbri_nstherm_2026,
+  author  = {Fabbri, Lorenzo},
+  title   = {NSTherm: thermal evolution of isolated neutron stars},
+  year    = {2026},
+  version = {0.6.1-dev},
+  url     = {https://github.com/fabbri-lorenzo/NSTherm}
+}</code></pre>
+    </div>
+    <p>Questions and bug reports: <a href="https://github.com/fabbri-lorenzo/NSTherm/issues">open an issue on GitHub</a>.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>NSTherm is written by Lorenzo Fabbri and released under the <a href="https://github.com/fabbri-lorenzo/NSTherm/blob/main/LICENSE">MIT licence</a>.</p>
+  <p>During the development of this project, Claude Opus 5.5 wes used to generate and document the code. All the generated code was carefully read and edited to ensure validity of the results.</p>
+</footer>
+
+<script>
+  // "Copy" buttons on code blocks
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = document.getElementById(btn.dataset.target).innerText;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>

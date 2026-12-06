@@ -1,0 +1,213 @@
+/* =========================================================
+   NSTherm website styles
+   Colours and fonts are defined once here; change them and
+   the whole site follows.
+   ========================================================= */
+:root {
+  --night:  #0F1B2D;   /* hero background */
+  --night-2:#1A2A42;   /* hero grid lines */
+  --star:   #FFE7B8;   /* text on the night background */
+  --ember:  #F26B3A;   /* accent (buttons, links on dark) */
+  --paper:  #F5F6F8;   /* page background */
+  --ink:    #1B2433;   /* body text */
+  --muted:  #5B6577;   /* captions */
+  --link:   #B4361A;   /* links on light background */
+  --rule:   #DCE0E6;
+
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono:  "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --measure: 68ch;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.1875rem;          /* 19px */
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link); text-underline-offset: 0.18em; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+code, pre { font-family: var(--mono); font-size: 0.82em; }
+
+/* ---------- hero ---------- */
+.hero {
+  background: var(--night);
+  color: var(--star);
+  padding: 0 clamp(1.25rem, 5vw, 4rem) 3rem;
+}
+.hero a { color: var(--star); }
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding: 1.4rem 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.nav .brand { font-weight: 600; font-size: 1.25rem; text-decoration: none; }
+.nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+.nav ul a { text-decoration: none; opacity: 0.8; font-size: 1.05rem; }
+.nav ul a:hover { opacity: 1; text-decoration: underline; }
+
+.hero-text { max-width: 1200px; margin: 0 auto; padding-top: clamp(1.5rem, 5vw, 3.5rem); }
+.hero h1 {
+  font-size: clamp(3.5rem, 12vw, 8.5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.5rem;
+  font-variation-settings: "opsz" 72;
+}
+.lede {
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  line-height: 1.45;
+  max-width: 40ch;
+  margin: 0 0 2rem;
+  color: #F3EEE4;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1rem; }
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid rgba(255, 231, 184, 0.45);
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+.button:hover { border-color: var(--star); }
+.button.primary { background: var(--ember); border-color: var(--ember); color: #1A0D05; font-weight: 600; }
+.button.primary:hover { background: #FF8452; }
+.hero .button.primary { color: #1A0D05; }
+.meta { font-size: 0.95rem; opacity: 0.65; margin: 0; }
+
+/* the cooling curve */
+.curve { max-width: 1200px; margin: 3rem auto 0; }
+.curve svg { width: 100%; height: auto; display: block; overflow: visible; }
+.curve .grid line { stroke: var(--night-2); stroke-width: 1.5; }
+.curve .axis line { stroke: #3A4B66; stroke-width: 1.5; }
+.curve text { fill: #9FB0C8; font-family: var(--serif); font-size: 22px; text-anchor: middle; }
+.curve .ylab { text-anchor: end; }
+.curve .label { font-style: italic; fill: #C7D2E2; }
+.curve .cooling {
+  fill: none;
+  stroke: url(#thermal);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.6s cubic-bezier(.45,.05,.3,1) 0.3s forwards;
+}
+.curve .marker circle { fill: var(--night); stroke: var(--star); stroke-width: 2.5; }
+.curve .marker line { stroke: var(--star); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
+.curve .marker text { fill: var(--star); text-anchor: start; font-size: 21px; }
+.curve .marker { opacity: 0; animation: appear 0.6s ease 1.4s forwards; }
+.curve figcaption { font-size: 0.95rem; color: #9FB0C8; margin-top: 1rem; }
+.curve figcaption code { color: #C7D2E2; }
+
+@keyframes draw   { to { stroke-dashoffset: 0; } }
+@keyframes appear { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .curve .cooling { animation: none; stroke-dashoffset: 0; }
+  .curve .marker  { animation: none; opacity: 1; }
+}
+
+/* ---------- main sections ---------- */
+main { padding: 0 clamp(1.25rem, 5vw, 4rem); }
+main section { max-width: 1200px; margin: 0 auto; padding: 4.5rem 0 1rem; border-bottom: 1px solid var(--rule); }
+main section:last-child { border-bottom: none; }
+main h2 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 1.25rem;
+}
+main p { max-width: var(--measure); }
+
+/* features: a definition list in two columns */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem 3rem;
+  margin: 2.5rem 0 2rem;
+}
+.features div { border-top: 2px solid var(--ink); padding-top: 0.75rem; }
+.features dt { font-weight: 600; font-size: 1.2rem; margin-bottom: 0.35rem; }
+.features dd { margin: 0; color: #343E50; }
+
+/* install steps: a real sequence, so numbered */
+.steps { max-width: var(--measure); padding-left: 1.4rem; }
+.steps li { margin-bottom: 1.25rem; padding-left: 0.4rem; }
+.steps li::marker { font-weight: 600; color: var(--link); }
+
+/* code blocks */
+pre {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ember);
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  line-height: 1.55;
+  margin: 0.75rem 0;
+}
+.code { position: relative; max-width: 900px; margin: 1.5rem 0; }
+.copy {
+  position: absolute; top: 0.6rem; right: 0.6rem;
+  font-family: var(--serif); font-size: 0.9rem;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 3px;
+  padding: 0.25rem 0.7rem; cursor: pointer;
+}
+.copy:hover { border-color: var(--ink); }
+
+/* validation gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 2.5rem 2rem;
+  margin: 2rem 0 3rem;
+}
+.gallery figure { margin: 0; }
+.gallery .wide { grid-column: 1 / -1; }
+.gallery .wide figcaption { max-width: var(--measure); }
+.gallery img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.gallery figcaption { font-size: 0.98rem; line-height: 1.5; color: var(--muted); margin-top: 0.6rem; }
+.gallery figcaption strong { color: var(--ink); font-weight: 600; }
+
+/* footer */
+footer {
+  background: var(--night);
+  color: #9FB0C8;
+  padding: 2rem clamp(1.25rem, 5vw, 4rem);
+  margin-top: 4rem;
+  font-size: 0.95rem;
+}
+footer p { max-width: 1200px; margin: 0 auto; }
+footer a { color: var(--star); }
+
+@media (max-width: 600px) {
+  body { font-size: 1.0625rem; }
+  .curve text { font-size: 30px; }
+  .curve .marker text { font-size: 28px; }
+}
