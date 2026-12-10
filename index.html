@@ -16,8 +16,8 @@
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top">NSTherm</a>
     <ul>
-      <li><a href="#why">Why NSTherm</a></li>
       <li><a href="#about">Features</a></li>
+      <li><a href="#why">Why NSTherm</a></li>
       <li><a href="#install">Install</a></li>
       <li><a href="#validation">Validation</a></li>
       <li><a href="#cite">Cite</a></li>
@@ -26,7 +26,7 @@
 
   <div class="hero-text" id="top">
     <h1>NSTherm</h1>
-    <p class="lede">Thermal evolution of isolated neutron stars in Julia. General-relativistic heat transport on a TOV background, modular microphysics, axion emission, and gradients by automatic differentiation.</p>
+    <p class="lede">Thermal evolution of isolated neutron stars in Julia. </p>
     <p class="actions">
       <a class="button primary" href="https://github.com/fabbri-lorenzo/NSTherm/archive/refs/heads/main.zip">Download NSTherm (.zip)</a>
       <a class="button" href="https://github.com/fabbri-lorenzo/NSTherm">Source code on GitHub</a>
@@ -84,12 +84,58 @@
 
 <main>
 
+  <section id="about">
+    <h2>What NSTherm does</h2>
+    <p>NSTherm solves the heat equation inside a neutron star, from birth to a few million years, and returns the surface temperature and the luminosity of every emission process. It was written from the published physics; NSCool is used only as a numerical reference.</p>
+
+    <dl class="features">
+      <div>
+        <dt>Structure</dt>
+        <dd>TOV stars from tabulated equations of state: NSCool-format tables, CompOSE, and the BSk family (BSk21–25). Lagrangian grid in baryon number, with cell faces on the crust–core boundary and on the direct Urca threshold.</dd>
+      </div>
+      <div>
+        <dt>Neutrino emission</dt>
+        <dd>Modified and direct Urca, nucleon bremsstrahlung, plasmon decay, electron–ion bremsstrahlung, Cooper-pair breaking and formation.</dd>
+      </div>
+      <div>
+        <dt>Superfluidity</dt>
+        <dd>Neutron ¹S₀ and ³P₂, proton ¹S₀, with Gaussian, Kaminker and tabulated gaps, including the 26 models of Ho et al. (2015).</dd>
+      </div>
+      <div>
+        <dt>Axions</dt>
+        <dd>Axion–nucleon couplings (KSVZ, DFSZ) for bremsstrahlung, Urca and pair processes, and axion–electron bremsstrahlung in the crust. Axion luminosity is tallied apart from neutrinos.</dd>
+      </div>
+      <div>
+        <dt>Transport and envelope</dt>
+        <dd>Electron, muon and neutron conductivities in core and crust; PCY97 and BPY16 envelopes.</dd>
+      </div>
+      <div>
+        <dt>Inference</dt>
+        <dd>Gradients of the cooling curve by automatic differentiation, a fast isothermal reduced model, and an example Bayesian fit of the axion decay constant.</dd>
+      </div>
+    </dl>
+  </section>
+
+
   <section id="why">
     <h2>Why a new code</h2>
-    <p>NSCool, written by Dany Page, is the reference code for neutron-star cooling: many published cooling curves, including those with axions, come from it or from codes built on it. It computes one cooling curve at a time, and does that well. Fitting observations, scanning equations of state and pairing models, or bounding axion couplings takes thousands of runs. Two things then matter that matter less for a single curve: the numerical error of each run must be known and small, and the curve must change smoothly when the parameters do. NSTherm keeps the physics of NSCool but complements it with updates in the literature, changing the numerics along with the structure of the code. However, it is able to reproduce NSCool when run with the same settings (see <a href="#validation">Validation</a>).</p>
+    <p>NSCool, written by Dany Page, is the reference code for neutron-star cooling: many published cooling curves, including those with axions, come from it or from codes built on it. It computes one cooling curve at a time, and does that well.</p>
+    <p>Fitting observations, scanning equations of state and pairing models, or bounding axion couplings takes thousands of runs. Two things then matter that matter less for a single curve: the numerical error of each run must be known and small, and the curve must change smoothly when the parameters do.</p>
+    <p>NSTherm can run with the physics of NSCool, and reproduces NSCool when the same settings (see <a href="#validation">Validation</a>) are employed, but changes the numerics and the structure of the code. It also includes physics that NSCool does not have.</p>
 
     <details class="panel">
-      <summary>NSCool and NSTherm, point by point <span class="hint">table and direct Urca figure</span></summary>
+      <summary>Physics</summary>
+    <ul class="newphys">
+      <li><strong>Neutrino emission.</strong> Modified Urca with the proton branch of Gusakov (2002) where 3k<sub>F,p</sub> − k<sub>F,n</sub> &gt; k<sub>F,e</sub>, and his combined neutron–proton superfluid suppression in place of single-species factors. In the crust, plasmon decay of Kantor &amp; Gusakov (2007) and electron–ion bremsstrahlung of Ofengeim, Kaminker &amp; Yakovlev (2014). Pair emission in the ³P₂ superfluid with the in-medium axial coupling of Leinson (2010), a quarter of NSCool's; optionally, neutrino emission from spin waves in the same superfluid (Leinson).</li>
+      <li><strong>Heat capacity.</strong> Ions as a Coulomb crystal or liquid, with anharmonic and electron-polarisation terms (Potekhin &amp; Chabrier 2000, 2010); dripped neutrons near neutron drip with the interpolation of Pastore, Chamel &amp; Margueron (2015).</li>
+      <li><strong>Envelopes.</strong> Diffusive H–He, He–C and C–Fe envelopes of Beznogov, Potekhin &amp; Yakovlev (2016).</li>
+      <li><strong>Axions</strong>, which NSCool does not include. Nucleon bremsstrahlung and Cooper-pair emission from neutron and proton pairing, with exact phase-space integrals (Sedrakian 2016; Hamaguchi, Nagata &amp; Zheng 2025) or the rates of Buschmann et al. (2022); axion–electron bremsstrahlung in the crust (Sedrakian 2019).</li>
+    </ul>
+    <p>NSCool's formulas stay available as options; the comparisons with NSCool use them.</p>
+    </details>
+
+    <details class="panel">
+      <summary>Numerics </summary>
     <div class="table-wrap">
     <table class="results compare">
       <thead>
@@ -134,38 +180,6 @@
     </details>
 
     <p>Every module is checked against its source equations in 1220 automated tests, and the code as a whole against NSCool and NSCool + axions.</p>
-  </section>
-
-  <section id="about">
-    <h2>What NSTherm does</h2>
-    <p>NSTherm solves the heat equation inside a neutron star, from birth to a few million years, and returns the surface temperature and the luminosity of every emission process. It was written from the published physics; NSCool is used only as a numerical reference.</p>
-
-    <dl class="features">
-      <div>
-        <dt>Structure</dt>
-        <dd>TOV stars from tabulated equations of state: NSCool-format tables, CompOSE, and the BSk family (BSk21–25). Lagrangian grid in baryon number, with cell faces on the crust–core boundary and on the direct Urca threshold.</dd>
-      </div>
-      <div>
-        <dt>Neutrino emission</dt>
-        <dd>Modified and direct Urca, nucleon bremsstrahlung, plasmon decay, electron–ion bremsstrahlung, Cooper-pair breaking and formation.</dd>
-      </div>
-      <div>
-        <dt>Superfluidity</dt>
-        <dd>Neutron ¹S₀ and ³P₂, proton ¹S₀, with Gaussian, Kaminker and tabulated gaps, including the 26 models of Ho et al. (2015).</dd>
-      </div>
-      <div>
-        <dt>Axions</dt>
-        <dd>Axion–nucleon couplings (KSVZ, DFSZ) for bremsstrahlung, Urca and pair processes, and axion–electron bremsstrahlung in the crust. Axion luminosity is tallied apart from neutrinos.</dd>
-      </div>
-      <div>
-        <dt>Transport and envelope</dt>
-        <dd>Electron, muon and neutron conductivities in core and crust; PCY97 and BPY16 envelopes.</dd>
-      </div>
-      <div>
-        <dt>Inference</dt>
-        <dd>Gradients of the cooling curve by automatic differentiation, a fast isothermal reduced model, and an example Bayesian fit of the axion decay constant.</dd>
-      </div>
-    </dl>
   </section>
 
   <section id="install">
