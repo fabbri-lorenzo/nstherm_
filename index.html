@@ -16,9 +16,9 @@
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top">NSTherm</a>
     <ul>
-      <li><a href="#about">About</a></li>
+      <li><a href="#why">Why NSTherm</a></li>
+      <li><a href="#about">Features</a></li>
       <li><a href="#install">Install</a></li>
-      <li><a href="#quickstart">Quick start</a></li>
       <li><a href="#validation">Validation</a></li>
       <li><a href="#cite">Cite</a></li>
     </ul>
@@ -31,7 +31,7 @@
       <a class="button primary" href="https://github.com/fabbri-lorenzo/NSTherm/archive/refs/heads/main.zip">Download NSTherm (.zip)</a>
       <a class="button" href="https://github.com/fabbri-lorenzo/NSTherm">Source code on GitHub</a>
     </p>
-    <p class="meta">Version 0.6.1-dev, MIT licence, runs on Julia 1.10 or newer</p>
+    <p class="meta">Version 0.7.0, MIT licence, runs on Julia 1.10 or newer</p>
   </div>
 
   <figure class="curve">
@@ -84,6 +84,58 @@
 
 <main>
 
+  <section id="why">
+    <h2>Why a new code</h2>
+    <p>NSCool, written by Dany Page, is the reference code for neutron-star cooling: many published cooling curves, including those with axions, come from it or from codes built on it. It computes one cooling curve at a time, and does that well. Fitting observations, scanning equations of state and pairing models, or bounding axion couplings takes thousands of runs. Two things then matter that matter less for a single curve: the numerical error of each run must be known and small, and the curve must change smoothly when the parameters do. NSTherm keeps the physics of NSCool but complements it with updates in the literature, changing the numerics along with the structure of the code. However, it is able to reproduce NSCool when run with the same settings (see <a href="#validation">Validation</a>).</p>
+
+    <details class="panel">
+      <summary>NSCool and NSTherm, point by point <span class="hint">table and direct Urca figure</span></summary>
+    <div class="table-wrap">
+    <table class="results compare">
+      <thead>
+        <tr><th scope="col"></th><th scope="col">NSCool</th><th scope="col">NSTherm</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Time steps</th>
+          <td data-label="NSCool">Step sizes follow growth factors and a cap on the temperature change per step, with no estimate of the error. At the age of Cas A the luminosity changes by about 4&nbsp;% between the default steps and finer ones, and by 5–18&nbsp;% for stars with direct Urca.</td>
+          <td data-label="NSTherm">Implicit adaptive integrator with error control (Rodas5P): a tolerance 100 times smaller changes the luminosity by about 0.01&nbsp;%.</td>
+        </tr>
+        <tr>
+          <th scope="row">Direct Urca threshold</th>
+          <td data-label="NSCool">Each zone emits fully or not at all, so the emitting mass changes by whole zones.</td>
+          <td data-label="NSTherm">A cell face sits on the threshold, with finer cells around it: within 1.6&nbsp;% of the converged luminosity at the default 150 cells, and smooth in the stellar mass (figure below).</td>
+        </tr>
+        <tr>
+          <th scope="row">Settings</th>
+          <td data-label="NSCool">Choices are spread over fixed-format input files, integer codes and switches inside the routines. Some do not appear in the inputs: the crust conductivity changes formula at 6&nbsp;×&nbsp;10⁷&nbsp;g&nbsp;cm⁻³, and the envelope relation is applied at whatever density the grid ends.</td>
+          <td data-label="NSTherm">Every choice is a named keyword of one physics bundle, documented with its source. An envelope relation is refused at a density it was not made for.</td>
+        </tr>
+        <tr>
+          <th scope="row">Derivatives</th>
+          <td data-label="NSCool">None: parameter studies rely on finite differences of curves that carry the errors above.</td>
+          <td data-label="NSTherm">Gradients of the whole cooling curve by automatic differentiation, for fits and gradient-based samplers.</td>
+        </tr>
+        <tr>
+          <th scope="row">New physics</th>
+          <td data-label="NSCool">Written into the Fortran routines and their common blocks.</td>
+          <td data-label="NSTherm">A new process is a Julia type with one method, added to the physics bundle; axion emission is a channel of its own, apart from neutrinos.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="gallery">
+      <figure class="wide">
+        <img src="images/durca_threshold.png" alt="Three panels. Left: deviation of the luminosity at 340 years from the converged value against the stellar mass between 1.86 and 2.00 solar masses; switching whole cells by their centre gives deviations up to 40 per cent, weighting cut cells by volume up to 21 per cent, NSTherm's default stays within 3.4 per cent. Middle and right: deviation against the number of zones in the core for an FSU2R star at 334 years and an APR4 star at 1088 years; NSCool's results move by 15 to 100 per cent with the zoning, NSTherm's default stays within 2 per cent from about 90 core cells (150 cells in all)." loading="lazy">
+        <figcaption><strong>Direct Urca on the grid.</strong> Stars with a direct Urca core (FSU2R, APR4), NSCool's physics choices and rates, luminosity relative to the converged value. (a) Against the mass, 150 cells: switching whole cells by their centre (NSCool's rule) makes the luminosity jump each time the threshold crosses a cell centre, and weighting cut cells by their volume leaves a kink at each cell; NSTherm's default stays within 3.4&nbsp;%. (b, c) Against the number of zones in the core, for NSCool (default and finer time steps) and NSTherm. The benchmark is in <code>benchmarks/durca_threshold/</code>.</figcaption>
+      </figure>
+    </div>
+    </details>
+
+    <p>Every module is checked against its source equations in 1220 automated tests, and the code as a whole against NSCool and NSCool + axions.</p>
+  </section>
+
   <section id="about">
     <h2>What NSTherm does</h2>
     <p>NSTherm solves the heat equation inside a neutron star, from birth to a few million years, and returns the surface temperature and the luminosity of every emission process. It was written from the published physics; NSCool is used only as a numerical reference.</p>
@@ -91,7 +143,7 @@
     <dl class="features">
       <div>
         <dt>Structure</dt>
-        <dd>TOV stars from tabulated equations of state: NSCool-format tables, CompOSE, and the BSk family (BSk21–25). Lagrangian grid in baryon number.</dd>
+        <dd>TOV stars from tabulated equations of state: NSCool-format tables, CompOSE, and the BSk family (BSk21–25). Lagrangian grid in baryon number, with cell faces on the crust–core boundary and on the direct Urca threshold.</dd>
       </div>
       <div>
         <dt>Neutrino emission</dt>
@@ -129,10 +181,9 @@
 (NSTherm) pkg&gt; test</code></pre>
       </li>
     </ol>
-  </section>
 
-  <section id="quickstart">
-    <h2>Quick start</h2>
+    <details class="panel" id="quickstart">
+      <summary>Quick start <span class="hint">a first run, with and without axions</span></summary>
     <p>A 1.4 M☉ APR star with pairing, then the same star with KSVZ axions at f<sub>a</sub> = 3 × 10⁸ GeV.</p>
     <div class="code">
       <button class="copy" type="button" data-target="qs">Copy</button>
@@ -158,22 +209,47 @@ rax = evolve(ThermalModel(grid, ax); ages_yr = 10 .^ range(0, 6, length = 25))
 rax.L[:axion]                                   # axion luminosity at infinity
 write_result("run", rax)                        # run.tsv + run.toml</code></pre>
     </div>
+    </details>
   </section>
 
   <section id="validation">
     <h2>Validation</h2>
-    <p>Each benchmark folder in the repository contains its inputs, tables and the script that reproduces it.</p>
+    <p>NSTherm is checked against NSCool, and against NSCool + axions (NSCool with an axion module implementing the same formulas), on the same stars and microphysics. The reference runs use their default time steps, as their authors run them. NSTherm is run twice: with the same time-step control, which compares the physics at equal integration error, and converged, which shows that error.</p>
 
     <div class="gallery">
-      <figure>
+      <figure class="side">
         <img src="images/nscool_comparison.png" alt="Surface temperature against age for six neutron stars, NSTherm as lines and NSCool as circles" loading="lazy">
-        <figcaption><strong>Against NSCool.</strong> NSTherm (lines) and NSCool (circles) for six stars with three equations of state, from slow to fast cooling. The two codes agree within a few per cent; the largest difference, up to 8 %, is around 100 yr.</figcaption>
+        <figcaption><strong>Against NSCool.</strong> Six of the 26 stars of the comparison matrix (three equations of state, 1.0–2.1 M☉, three pairing models, iron and accreted envelopes), from slow to fast cooling. With NSCool's time steps the stars without direct Urca agree within about 2 % before 10 yr, 3 % during crust relaxation and 1 % in the neutrino era.</figcaption>
       </figure>
-      <figure>
-        <img src="images/axion_buschmann2022.png" alt="NSTherm neutrino, axion and photon luminosities, computed with the time steps of the published run, drawn over Figure 2 of Buschmann et al. 2022" loading="lazy">
-        <figcaption><strong>Axions, Buschmann et al. (2022), Fig. 2.</strong> NSTherm, run with the time steps of the published calculation, over the published curves, BSk22 1.0 M☉. Up to a few thousand years the neutrino and photon luminosities agree within about 0.03 dex, and the axion luminosity is about 0.06 dex (15 %) lower.</figcaption>
+      <figure class="wide">
+        <img src="images/axion_buschmann2022.png" alt="Left: neutrino, axion and photon luminosities against age of a 1.0 solar-mass BSk22 star with KSVZ axions; NSTherm and NSCool plus axions, both converged, lie on top of each other, and the published curves of Buschmann et al. 2022 lie about 0.15 dex above them in the axion and neutrino luminosities. Right: the axion luminosity relative to the published curve against the time-step growth factor; both codes move together, from minus 0.13 dex at growth 1.2 to minus 0.03 dex at growth 2, and converged runs sit at minus 0.17 dex." loading="lazy">
+        <figcaption><strong>Axions: Buschmann et al. (2022), Fig. 2.</strong> BSk22 1.0 M☉, SFB neutron ¹S₀ pairing, KSVZ axions with m<sub>a</sub> = 16 meV, their axion and nucleon neutrino rates. (a) Converged, NSTherm and NSCool + axions agree within 2&nbsp;% in L<sub>a</sub> and L<sub>ν</sub>; the published curves (black, read off the figure) lie 0.15–0.18 dex higher. (b) With NSCool's time-step control both codes move together as the steps grow, and reach the published L<sub>a</sub> only with steps growing by a factor of about 2 each (NSCool's defaults are 1.2–1.4). The benchmark is in <code>benchmarks/axion_buschmann2022/</code>.</figcaption>
       </figure>
     </div>
+
+    <details class="panel">
+      <summary>All benchmarks <span class="hint">ten comparisons, with references and agreement</span></summary>
+    <div class="table-wrap">
+    <table class="results">
+      <thead>
+        <tr><th scope="col">Benchmark</th><th scope="col">Reference</th><th scope="col">Agreement</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>APR 1.4 M☉, no pairing</td><td>NSCool</td><td>T<sub>s</sub><sup>∞</sup> within 1.6&nbsp;% from 0.01 yr to 3 Myr</td></tr>
+        <tr><td>APR 1.4 M☉, NSCool's example pairing</td><td>NSCool</td><td>within 3&nbsp;% at all ages, 0.4&nbsp;% from 90 yr to 0.3 Myr</td></tr>
+        <tr><td>26 stars: APR, BSk21, DD2; 1.0–2.1 M☉; three pairing models; two envelopes</td><td>NSCool</td><td>stars without direct Urca: within 2.1&nbsp;% before 10 yr, 2.8&nbsp;% in crust relaxation, 0.7&nbsp;% in the neutrino era, 4.4&nbsp;% late</td></tr>
+        <tr><td>Cas A, minimal cooling with ³P₂ pairing, 1.3–1.9 M☉</td><td>NSCool, Cas A data</td><td>same T<sub>c,max</sub> within 1&nbsp;%</td></tr>
+        <tr><td>Direct Urca threshold: FSU2R, APR4, IST stars with direct Urca</td><td>converged NSTherm, NSCool</td><td>within 1.6&nbsp;% of the converged luminosity at 150 cells (NSCool: 14–24&nbsp;% spread over its zonings)</td></tr>
+        <tr><td>Axions, KSVZ and DFSZ (Hamaguchi et al. 2018)</td><td>NSCool + axions</td><td>T<sub>s</sub> within 1.4&nbsp;%, axion channels within 4.5&nbsp;%</td></tr>
+        <tr><td>Axions, BSk22 1.0 M☉ (Buschmann et al. 2022, Fig. 2)</td><td>NSCool + axions, published curves</td><td>converged: L<sub>a</sub> within 2&nbsp;%, L<sub>γ</sub> within 3&nbsp;% of NSCool + axions; published curves reached with steps growing ×2</td></tr>
+        <tr><td>Axion emission from proton pairs (Hamaguchi, Nagata &amp; Zheng 2025)</td><td>published figures</td><td>within the digitisation; integrated emissivity +3.4&nbsp;to&nbsp;+3.7&nbsp;%</td></tr>
+        <tr><td>BSk21–25 equations of state</td><td>published fits, CompOSE tables</td><td>P, ρ, Y<sub>e</sub> to 10⁻⁶; R(1.4 M☉) within 0.016 km</td></tr>
+        <tr><td>CMF equations of state with hyperons (CompOSE)</td><td>NSCool + axions</td><td>radii within 0.04 km; cooling within 1.6&nbsp;% before 20 yr and after 2000 yr, up to 6.5&nbsp;% on direct-Urca drops</td></tr>
+      </tbody>
+    </table>
+    </div>
+    </details>
+    <p>Each benchmark folder of the repository has its result plot; the README lists every number with its age range.</p>
   </section>
 
   <section id="cite">
@@ -185,7 +261,7 @@ write_result("run", rax)                        # run.tsv + run.toml</code></pre
   author  = {Fabbri, Lorenzo},
   title   = {NSTherm: thermal evolution of isolated neutron stars},
   year    = {2026},
-  version = {0.6.1-dev},
+  version = {0.7.0},
   url     = {https://github.com/fabbri-lorenzo/NSTherm}
 }</code></pre>
     </div>
@@ -196,7 +272,7 @@ write_result("run", rax)                        # run.tsv + run.toml</code></pre
 
 <footer>
   <p>NSTherm is written by Lorenzo Fabbri and released under the <a href="https://github.com/fabbri-lorenzo/NSTherm/blob/main/LICENSE">MIT licence</a>.</p>
-  <p>During the development of this project, Claude Opus 5.5 wes used to generate and document the code. All the generated code was carefully read and edited to ensure validity of the results.</p>
+  <p>During the development of this project, Claude Opus 5.5 was used to generate and document the code. All the generated code was carefully read and edited to ensure validity of the results.</p>
 </footer>
 
 <script>
@@ -210,6 +286,14 @@ write_result("run", rax)                        # run.tsv + run.toml</code></pre
       });
     });
   });
+
+  // a link to a closed panel (e.g. #quickstart) opens it
+  function openTarget() {
+    var el = location.hash && document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  }
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
 </script>
 </body>
 </html>

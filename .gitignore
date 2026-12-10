@@ -1,0 +1,6 @@
+HOW_TO_PUBLISH.md
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+_unused_images/

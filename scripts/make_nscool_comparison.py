@@ -1,5 +1,6 @@
-# Website figure: NSTherm (run with NSCool's physics choices, on NSCool's
-# structure) against unmodified NSCool for a selection of stars.
+# Website figure: NSTherm (run with NSCool's physics choices and NSCool's
+# time-step control, on NSCool's structure) against unmodified NSCool with its
+# default time steps, for a selection of stars.
 # Data: NSTherm/benchmarks/nscool_matrix/curves.tsv
 # Run from the NSTherm-website folder:  python3 scripts/make_nscool_comparison.py
 from pathlib import Path
@@ -26,7 +27,7 @@ data = {}
 with open(tsv) as f:
     r = csv.DictReader(f, delimiter='\t')
     for row in r:
-        data.setdefault(row['case'], []).append((float(row['t_yr']), float(row['Ts_NSCool']), float(row['Ts_NSTherm'])))
+        data.setdefault(row['case'], []).append((float(row['t_yr']), float(row['Ts_NSCool_default']), float(row['Ts_NSTherm_steps'])))
 
 def label(case, env):
     if case.endswith('_eta7'):
@@ -52,8 +53,8 @@ leg1 = a.legend(frameon=False, loc='lower left', fontsize=9.5, title='star, pair
                 title_fontsize=9.5)
 leg1._legend_box.align = 'left'
 a.add_artist(leg1)
-style = [Line2D([], [], color=ink2, lw=2.2, label='NSTherm'),
-         Line2D([], [], ls='none', marker='o', ms=5, mfc='white', mec=ink2, mew=1.3, label='NSCool')]
+style = [Line2D([], [], color=ink2, lw=2.2, label="NSTherm, NSCool's time steps"),
+         Line2D([], [], ls='none', marker='o', ms=5, mfc='white', mec=ink2, mew=1.3, label='NSCool, default time steps')]
 a.legend(handles=style, frameon=False, loc='upper right', fontsize=10)
 fig.tight_layout()
 fig.savefig(here / 'images' / 'nscool_comparison.png', dpi=150)
