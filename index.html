@@ -95,7 +95,7 @@
       </div>
       <div>
         <dt>Neutrino emission</dt>
-        <dd>Modified and direct Urca, nucleon bremsstrahlung, plasmon decay, electron–ion bremsstrahlung, Cooper-pair breaking and formation.</dd>
+        <dd>Modified and direct Urca, nucleon bremsstrahlung, plasmon decay, electron–ion bremsstrahlung, Cooper-pair breaking and formation. The nucleon rates are those of Bottaro, Caputo &amp; Fiorillo (2024) by default.</dd>
       </div>
       <div>
         <dt>Superfluidity</dt>
@@ -103,15 +103,15 @@
       </div>
       <div>
         <dt>Axions</dt>
-        <dd>Axion–nucleon couplings (KSVZ, DFSZ) for bremsstrahlung, Urca and pair processes, and axion–electron bremsstrahlung in the crust. Axion luminosity is tallied apart from neutrinos.</dd>
+        <dd>Axion–nucleon couplings (KSVZ, DFSZ, or density-dependent from chiral perturbation theory) for bremsstrahlung and Cooper-pair processes, and axion–electron bremsstrahlung in the crust. Axion luminosity is tallied apart from neutrinos.</dd>
       </div>
       <div>
-        <dt>Transport and envelope</dt>
-        <dd>Electron, muon and neutron conductivities in core and crust; PCY97 and BPY16 envelopes.</dd>
+        <dt>Transport, envelope and heating</dt>
+        <dd>Electron, muon and neutron conductivities in core and crust; PCY97 and BPY16 envelopes; vortex-creep heating of old pulsars.</dd>
       </div>
       <div>
         <dt>Inference</dt>
-        <dd>Gradients of the cooling curve by automatic differentiation, a fast isothermal reduced model, and an example Bayesian fit of the axion decay constant.</dd>
+        <dd>Gradients of the cooling curve by automatic differentiation, a fast isothermal reduced model (with heating), and an example Bayesian fit of the axion decay constant to 15 pulsars.</dd>
       </div>
     </dl>
   </section>
@@ -126,12 +126,33 @@
     <details class="panel">
       <summary>Physics</summary>
     <ul class="newphys">
-      <li><strong>Neutrino emission.</strong> Modified Urca with the proton branch of Gusakov (2002) where 3k<sub>F,p</sub> − k<sub>F,n</sub> &gt; k<sub>F,e</sub>, and his combined neutron–proton superfluid suppression in place of single-species factors. In the crust, plasmon decay of Kantor &amp; Gusakov (2007) and electron–ion bremsstrahlung of Ofengeim, Kaminker &amp; Yakovlev (2014). Pair emission in the ³P₂ superfluid with the in-medium axial coupling of Leinson (2010), a quarter of NSCool's; optionally, neutrino emission from spin waves in the same superfluid (Leinson).</li>
+      <li><strong>Neutrino emission.</strong> By default, the modified Urca and nucleon bremsstrahlung of Bottaro, Caputo &amp; Fiorillo (2024): one-pion and ρ exchange with Landau parameters, all diagrams and their interference, and the neutron branch of modified Urca without the triangular approximation. Without pairing, L<sub>γ</sub> is 1.22–1.25 times that with NSCool's rates. The superfluid suppression is the combined neutron–proton factor of Gusakov (2002), in place of single-species factors. Options:
+        <ul>
+          <li>the forms of Yakovlev et al. (2001), with Gusakov's proton branch of modified Urca where 3k<sub>F,p</sub> − k<sub>F,n</sub> &gt; k<sub>F,e</sub>;</li>
+          <li>modified Urca with the in-medium nucleon propagator of Shternin, Baldo &amp; Haensel (2018), which raises the rate by a factor of a few, and more towards the direct Urca threshold;</li>
+          <li>the nucleon width approximation of Alford, Haber &amp; Zhang (2024): one Urca rate that crosses the direct Urca threshold smoothly.</li>
+        </ul>
+        In the crust, plasmon decay of Kantor &amp; Gusakov (2007) and electron–ion bremsstrahlung of Ofengeim, Kaminker &amp; Yakovlev (2014). Pair emission in the ³P₂ superfluid with the in-medium axial coupling of Leinson (2010), a quarter of NSCool's; optionally, neutrino emission from spin waves in the same superfluid (Leinson).</li>
       <li><strong>Heat capacity.</strong> Ions as a Coulomb crystal or liquid, with anharmonic and electron-polarisation terms (Potekhin &amp; Chabrier 2000, 2010); dripped neutrons near neutron drip with the interpolation of Pastore, Chamel &amp; Margueron (2015).</li>
       <li><strong>Envelopes.</strong> Diffusive H–He, He–C and C–Fe envelopes of Beznogov, Potekhin &amp; Yakovlev (2016).</li>
-      <li><strong>Axions</strong>, which NSCool does not include. Nucleon bremsstrahlung and Cooper-pair emission from neutron and proton pairing, with exact phase-space integrals (Sedrakian 2016; Hamaguchi, Nagata &amp; Zheng 2025) or the rates of Buschmann et al. (2022); axion–electron bremsstrahlung in the crust (Sedrakian 2019).</li>
+      <li><strong>Axions</strong>, which NSCool does not include.
+        <ul>
+          <li>Nucleon bremsstrahlung with the matrix elements of Bottaro et al. (2024), carried over to the axion in NSTherm (the default). At nuclear density these matrix elements give 0.3 of Iwamoto's one-pion rate, and 0.05 with the effective masses and short-range factors of the neutrino rates (figure below). Iwamoto's rate, as in NSCool + axions, and that of Buschmann et al. (2022) are options.</li>
+          <li>Cooper-pair emission from neutron and proton pairing, with exact phase-space integrals (Sedrakian 2016; Hamaguchi, Nagata &amp; Zheng 2025), or the rates of Buschmann et al. (2022).</li>
+          <li>Density-dependent axion–nucleon couplings from chiral perturbation theory (Springmann, Stadlbauer, Stelzl &amp; Weiler 2025), read from the authors' tables.</li>
+          <li>Axion–electron bremsstrahlung in the crust (Sedrakian 2019).</li>
+        </ul>
+      </li>
+      <li><strong>Heating.</strong> Vortex creep in the inner crust (Fujiwara, Hamaguchi, Nagata &amp; Ramirez-Quezada 2024), with the dipole spin-down of each pulsar from its measured P and Ṗ, in the full solver and in the reduced model.</li>
     </ul>
     <p>NSCool's formulas stay available as options; the comparisons with NSCool use them.</p>
+
+    <div class="gallery">
+      <figure class="wide">
+        <img src="images/axion_brems_bcf.png" alt="Three panels for a 1.4 solar-mass APR star. Left: axion bremsstrahlung emissivity at 10 to the 9 kelvin relative to Iwamoto's one-pion formula, against density from 0.5 to 3.3 times nuclear density, by channel; with the matrix elements alone the ratios lie between 0.16 and 0.6, with the effective masses and short-range factors between 0.005 and 0.23, falling with density; Buschmann et al.'s rate stays at 0.12 to 0.13. Middle: surface temperature against age without axions and with KSVZ axions at f_a = 3 times 10 to the 8 GeV in the two prescriptions; the two axion curves nearly coincide. Right: axion and neutrino luminosities of the two prescriptions against age." loading="lazy">
+        <figcaption><strong>Axion bremsstrahlung with the matrix elements of Bottaro et al. (2024).</strong> APR 1.4 M☉. (a) Emissivity at 10⁹ K relative to Iwamoto's one-pion formula (the thesis prescription of NSCool + axions), by channel. The matrix elements alone (dashed) give 0.16–0.6 of it, mostly because of ρ exchange. With the effective masses and short-range factors of the neutrino rates (solid) the ratio is 0.005–0.23. (b, c) With strong pairing and KSVZ axions at f<sub>a</sub> = 3 × 10⁸ GeV, Cooper-pair emission dominates the axion luminosity after about 100 yr, and T<sub>s</sub><sup>∞</sup> changes by at most 4.2&nbsp;%. The benchmark is in <code>benchmarks/axion_brems_bcf/</code>.</figcaption>
+      </figure>
+    </div>
     </details>
 
     <details class="panel">
@@ -160,7 +181,7 @@
         <tr>
           <th scope="row">Derivatives</th>
           <td data-label="NSCool">None: parameter studies rely on finite differences of curves that carry the errors above.</td>
-          <td data-label="NSTherm">Gradients of the whole cooling curve by automatic differentiation, for fits and gradient-based samplers.</td>
+          <td data-label="NSTherm">Gradients of the whole cooling curve by automatic differentiation, for fits and gradient-based samplers. A reduced model gives differentiable curves of relaxed stars in about 1&nbsp;ms, with the heating and the normalisation of the slow neutrino processes as parameters.</td>
         </tr>
         <tr>
           <th scope="row">New physics</th>
@@ -179,7 +200,7 @@
     </div>
     </details>
 
-    <p>Every module is checked against its source equations in 1220 automated tests, and the code as a whole against NSCool and NSCool + axions.</p>
+    <p>Every module is checked against its source equations in 1460 automated tests, and the code as a whole against NSCool and NSCool + axions.</p>
   </section>
 
   <section id="install">
@@ -197,8 +218,8 @@
     </ol>
 
     <details class="panel" id="quickstart">
-      <summary>Quick start <span class="hint">a first run, with and without axions</span></summary>
-    <p>A 1.4 M☉ APR star with pairing, then the same star with KSVZ axions at f<sub>a</sub> = 3 × 10⁸ GeV.</p>
+      <summary>Quick start <span class="hint">a first run, with axions and with heating</span></summary>
+    <p>A 1.4 M☉ APR star with pairing, then the same star with KSVZ axions at f<sub>a</sub> = 3 × 10⁸ GeV, and with vortex-creep heating.</p>
     <div class="code">
       <button class="copy" type="button" data-target="qs">Copy</button>
 <pre><code id="qs">using NSTherm
@@ -216,12 +237,17 @@ res = evolve(ThermalModel(grid, physics);
 
 res.Ts_inf, res.L_photon, res.L[:neutrino]     # time series
 
-# axions
+# axions; axion_prescription = :thesis gives Iwamoto's rate, as in NSCool + axions
 ax  = standard_physics(superfluidity = sf, envelope = PCY97Envelope(eta = 0.0),
-                       axion = ksvz_couplings(3e8), axion_prescription = :thesis)
+                       axion = ksvz_couplings(3e8))
 rax = evolve(ThermalModel(grid, ax); ages_yr = 10 .^ range(0, 6, length = 25))
 rax.L[:axion]                                   # axion luminosity at infinity
-write_result("run", rax)                        # run.tsv + run.toml</code></pre>
+write_result("run", rax)                        # run.tsv + run.toml
+
+# vortex-creep heating, J = 10^43.3 erg s, dipole spin-down
+heat = VortexCreepHeating(grid; J = 10^43.3, PPdot = 1e-15, P0 = 0.01)
+rh   = evolve(ThermalModel(grid, standard_physics(superfluidity = sf, heating = heat));
+              ages_yr = [1e5, 1e6])</code></pre>
     </div>
     </details>
   </section>
@@ -242,7 +268,7 @@ write_result("run", rax)                        # run.tsv + run.toml</code></pre
     </div>
 
     <details class="panel">
-      <summary>All benchmarks <span class="hint">ten comparisons, with references and agreement</span></summary>
+      <summary>All benchmarks <span class="hint">17 comparisons, with references and agreement</span></summary>
     <div class="table-wrap">
     <table class="results">
       <thead>
@@ -254,9 +280,16 @@ write_result("run", rax)                        # run.tsv + run.toml</code></pre
         <tr><td>26 stars: APR, BSk21, DD2; 1.0–2.1 M☉; three pairing models; two envelopes</td><td>NSCool</td><td>stars without direct Urca: within 2.1&nbsp;% before 10 yr, 2.8&nbsp;% in crust relaxation, 0.7&nbsp;% in the neutrino era, 4.4&nbsp;% late</td></tr>
         <tr><td>Cas A, minimal cooling with ³P₂ pairing, 1.3–1.9 M☉</td><td>NSCool, Cas A data</td><td>same T<sub>c,max</sub> within 1&nbsp;%</td></tr>
         <tr><td>Direct Urca threshold: FSU2R, APR4, IST stars with direct Urca</td><td>converged NSTherm, NSCool</td><td>within 1.6&nbsp;% of the converged luminosity at 150 cells (NSCool: 14–24&nbsp;% spread over its zonings)</td></tr>
+        <tr><td>Modified Urca with the in-medium propagator (Shternin, Baldo &amp; Haensel 2018), APR 1.0–1.98 M☉</td><td>published estimate</td><td>R factors against quadrature to 10⁻⁷; T<sub>s</sub><sup>∞</sup> 13–15&nbsp;% lower below 1.6 M☉ (paper: 15–20&nbsp;%)</td></tr>
+        <tr><td>Nucleon rates of Bottaro, Caputo &amp; Fiorillo (2024), APR 1.0 and 1.4 M☉</td><td>published figures, NSCool + axions</td><td>emissivities within 1&nbsp;% of the paper; 10⁻⁸ (bremsstrahlung) and 10⁻⁴ (modified Urca) against NSCool + axions; L<sub>γ</sub> 1.22–1.25 times NSCool's (paper: 1.17–1.20)</td></tr>
+        <tr><td>Nucleon width approximation (Alford, Haber &amp; Zhang 2024), APR</td><td>published figures</td><td>8–15 times Friman–Maxwell along the core (paper: about 10); T⁸ below and T⁶ above the direct Urca threshold</td></tr>
         <tr><td>Axions, KSVZ and DFSZ (Hamaguchi et al. 2018)</td><td>NSCool + axions</td><td>T<sub>s</sub> within 1.4&nbsp;%, axion channels within 4.5&nbsp;%</td></tr>
         <tr><td>Axions, BSk22 1.0 M☉ (Buschmann et al. 2022, Fig. 2)</td><td>NSCool + axions, published curves</td><td>converged: L<sub>a</sub> within 2&nbsp;%, L<sub>γ</sub> within 3&nbsp;% of NSCool + axions; published curves reached with steps growing ×2</td></tr>
         <tr><td>Axion emission from proton pairs (Hamaguchi, Nagata &amp; Zheng 2025)</td><td>published figures</td><td>within the digitisation; integrated emissivity +3.4&nbsp;to&nbsp;+3.7&nbsp;%</td></tr>
+        <tr><td>Density-dependent axion couplings (Springmann et al. 2025), BSk24 1.5 M☉</td><td>published values</td><td>couplings at n₀ within 0.006; emission only below n₀ weakens an f<sub>a</sub> bound by ≈&nbsp;4.5 (paper: 3–6)</td></tr>
+        <tr><td>Axion bremsstrahlung with the matrix elements of Bottaro et al. (2024)</td><td>spin traces, Fermi-surface integrals, Iwamoto's limit</td><td>nucleon brackets to 10⁻⁴; Iwamoto's rate recovered without ρ exchange for m<sub>π</sub> → 0</td></tr>
+        <tr><td>Vortex-creep heating (Fujiwara et al. 2024, Fig. 6a), APR 1.4 M☉</td><td>published curves</td><td>after 3 × 10⁵ yr band centre within 1&nbsp;%, edges within 3.6&nbsp;%; reduced model within 0.02&nbsp;% of the full solver</td></tr>
+        <tr><td>Thermal pulse (Living Review of Pons, Dehman &amp; Viganò 2026)</td><td>analytic solution</td><td>second-order convergence; within the review's 0.1&nbsp;% at 100 cells (equatorial cut from 10 t₀)</td></tr>
         <tr><td>BSk21–25 equations of state</td><td>published fits, CompOSE tables</td><td>P, ρ, Y<sub>e</sub> to 10⁻⁶; R(1.4 M☉) within 0.016 km</td></tr>
         <tr><td>CMF equations of state with hyperons (CompOSE)</td><td>NSCool + axions</td><td>radii within 0.04 km; cooling within 1.6&nbsp;% before 20 yr and after 2000 yr, up to 6.5&nbsp;% on direct-Urca drops</td></tr>
       </tbody>
