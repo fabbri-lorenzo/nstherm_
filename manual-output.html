@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // set the colour theme before the page is drawn, so it does not flash:
+    // the visitor's last choice, otherwise their system setting
+    (function () {
+      var t;
+      try { t = localStorage.getItem('nstherm-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <title>Results and provenance · NSTherm User Manual</title>
+  <meta name="description" content="Results of NSTherm runs: the CoolingResult fields, temperature profiles, luminosity of each module, and the provenance and run_hash recorded with every run.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="manual-output.html">
+
+<div class="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="index.html">NSTherm</a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="code.html">Code</a></li>
+      <li><a href="manual.html" aria-current="true">User Manual</a></li>
+      <li><a href="publications.html">Publications</a></li>
+    </ul>
+    <div class="nav-tools">
+      <!-- GitHub repository: the numbers are filled in by the script at the bottom -->
+      <a class="repo" href="https://github.com/fabbri-lorenzo/NSTherm" title="Go to the repository on GitHub">
+        <svg class="repo-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12v-4"/><path d="M9 7h6"/></svg>
+        <span class="repo-text">
+          <span class="repo-name">fabbri-lorenzo/NSTherm</span>
+          <span class="repo-facts">
+            <span data-repo="version" title="Latest version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg><span class="n">v0.7.0</span></span>
+            <span data-repo="stars" title="Stars" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="n"></span><span class="sr"> stars</span></span>
+            <span data-repo="forks" title="Forks" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 11v6"/></svg><span class="n"></span><span class="sr"> forks</span></span>
+          </span>
+        </span>
+      </a>
+      <!-- light / dark theme -->
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<header class="hero page manual">
+  <div class="hero-text" id="top">
+    <p class="crumbs"><a href="manual.html">User Manual</a> <span aria-hidden="true">›</span> Chapter 6 of 8</p>
+    <h1>Results and provenance</h1>
+    <p class="lede">What evolve returns, how to get temperature profiles and the luminosity of each process, and what every run records about itself.</p>
+  </div>
+</header>
+
+<div class="layout manual-layout">
+<!-- chapter menu, filled in by site.js from MANUAL_CHAPTERS -->
+<nav class="manual-nav" aria-label="Chapters of the manual"></nav>
+<main>
+
+  <section id="result">
+    <h2>The result of a run</h2>
+    <p><code>evolve</code> returns a <code>CoolingResult</code>. Times are in years, temperatures in K, luminosities at infinity in erg s⁻¹.</p>
+    <div class="table-wrap">
+    <table class="results api">
+      <thead><tr><th scope="col">Field</th><th scope="col">Content</th></tr></thead>
+      <tbody>
+        <tr><td><code>t_yr</code></td><td>output ages</td></tr>
+        <tr><td><code>Tb</code>, <code>Ts</code></td><td>temperatures at the envelope bottom and at the surface (local)</td></tr>
+        <tr><td><code>Ts_inf</code></td><td>surface temperature at infinity, \(T_s\, e^{\Phi(R)}\)</td></tr>
+        <tr><td><code>L_photon</code></td><td>photon luminosity</td></tr>
+        <tr><td><code>L</code></td><td>luminosity per channel, e.g. <code>L[:neutrino]</code>, <code>L[:axion]</code></td></tr>
+        <tr><td><code>L_heating</code></td><td>heating power</td></tr>
+        <tr><td><code>Ttilde</code></td><td>redshifted temperature of every cell (cells × ages)</td></tr>
+        <tr><td><code>energy_violation</code></td><td>relative violation of the global energy balance</td></tr>
+        <tr><td><code>retcode</code>, <code>stats</code></td><td>integrator status, numbers of steps and of Jacobians</td></tr>
+        <tr><td><code>provenance</code></td><td>full description of the run</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="profiles">
+    <h2>Temperature profiles</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c18">Copy</button>
+<pre><code id="c18" class="language-julia">j   = 10                                   # the 10th output age
+r   = [z.r for z in grid.zones] ./ 1e5     # cell centres [km]
+T   = res.Ttilde[:, j] ./ grid.ephi        # local temperature of each cell [K]
+rho = [z.rho for z in grid.zones]          # density of each cell [g/cm³]</code></pre>
+</div>
+    <p><code>res.Ttilde</code> holds the redshifted temperatures; dividing by \(e^{\Phi}\) of each cell gives the local ones.</p>
+  </section>
+
+  <section id="modules">
+    <h2>Luminosity of each process</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c19">Copy</button>
+<pre><code id="c19" class="language-julia">module_luminosities(model, res)      # Vector of label =&gt; luminosity at each age</code></pre>
+</div>
+    <p><code>module_luminosities</code> splits the luminosity among the emission modules, labelled e.g. <code>"AxionBremsstrahlung(np)"</code> or <code>"AxionPBF(p1S0)"</code>, in the order of <code>model.physics.emissivity</code>. It needs the saved profiles (<code>save_profiles = true</code>, the default).</p>
+  </section>
+
+  <section id="provenance">
+    <h2>Provenance</h2>
+    <p><code>res.provenance</code> records the code and Julia versions; the equation of state with the SHA-256 checksum of its file; the mass, radius and central pressure of the star; the grid; every physics module with its parameters and references; and the solver settings. Its <code>"run_hash"</code> is a SHA-256 of all of these (without the time stamp): two runs with the same <code>run_hash</code> used the same inputs.</p>
+    <p><code>write_result(prefix, res)</code> writes the time series to <code>prefix.tsv</code> and the provenance, with the energy balance and the integrator statistics, to <code>prefix.toml</code>. The papers to cite for a run are in the provenance file, under each module.</p>
+  </section>
+
+<!-- Previous / Next, filled in by site.js -->
+<nav class="pager" aria-label="Previous and next chapter"></nav>
+</main>
+<!-- "On this page": filled in by site.js from the sections of the page -->
+<aside class="toc" aria-label="On this page"></aside>
+</div>
+
+<footer>
+  <p>NSTherm is written by Lorenzo Fabbri and released under the <a href="https://github.com/fabbri-lorenzo/NSTherm/blob/main/LICENSE">MIT licence</a>.</p>
+</footer>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

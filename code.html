@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // set the colour theme before the page is drawn, so it does not flash:
+    // the visitor's last choice, otherwise their system setting
+    (function () {
+      var t;
+      try { t = localStorage.getItem('nstherm-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <title>Code · NSTherm</title>
+  <meta name="description" content="Install NSTherm, run a first neutron-star cooling curve, and see how it compares with NSCool and NSCool + axions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="index.html">NSTherm</a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="code.html" aria-current="page">Code</a></li>
+      <li><a href="manual.html">User Manual</a></li>
+      <li><a href="publications.html">Publications</a></li>
+    </ul>
+    <div class="nav-tools">
+      <!-- GitHub repository: the numbers are filled in by the script at the bottom -->
+      <a class="repo" href="https://github.com/fabbri-lorenzo/NSTherm" title="Go to the repository on GitHub">
+        <svg class="repo-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12v-4"/><path d="M9 7h6"/></svg>
+        <span class="repo-text">
+          <span class="repo-name">fabbri-lorenzo/NSTherm</span>
+          <span class="repo-facts">
+            <span data-repo="version" title="Latest version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg><span class="n">v0.7.0</span></span>
+            <span data-repo="stars" title="Stars" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="n"></span><span class="sr"> stars</span></span>
+            <span data-repo="forks" title="Forks" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 11v6"/></svg><span class="n"></span><span class="sr"> forks</span></span>
+          </span>
+        </span>
+      </a>
+      <!-- light / dark theme -->
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<header class="hero page">
+
+  <div class="hero-text" id="top">
+    <h1>Code</h1>
+    <p class="lede">Install NSTherm, run a first cooling curve, and see how it compares with NSCool.</p>
+    <p class="actions">
+      <a class="button primary" href="https://github.com/fabbri-lorenzo/NSTherm/archive/refs/heads/main.zip">Download NSTherm (.zip)</a>
+      <a class="button" href="https://github.com/fabbri-lorenzo/NSTherm">Source code on GitHub</a>
+    </p>
+    <p class="meta">Version 0.7.0, MIT licence, runs on Julia 1.10 or newer</p>
+  </div>
+</header>
+
+<div class="layout">
+<main>
+
+  <section id="install">
+    <h2>Install</h2>
+    <ol class="steps">
+      <li>Install <a href="https://julialang.org/downloads/">Julia</a> 1.10 or newer.</li>
+      <li><a href="https://github.com/fabbri-lorenzo/NSTherm/archive/refs/heads/main.zip">Download NSTherm</a> and unzip it, or clone it:
+        <pre><code>git clone https://github.com/fabbri-lorenzo/NSTherm.git</code></pre>
+      </li>
+      <li>Open Julia in the NSTherm folder and install the dependencies:
+        <pre><code>julia&gt; ] activate .
+(NSTherm) pkg&gt; instantiate
+(NSTherm) pkg&gt; test</code></pre>
+      </li>
+    </ol>
+
+    <details class="panel" id="quickstart">
+      <summary>Quick start <span class="hint">a first run, with axions and with heating</span></summary>
+    <p>A 1.4 M☉ APR star with pairing, then the same star with KSVZ axions at f<sub>a</sub> = 3 × 10⁸ GeV, and with vortex-creep heating.</p>
+    <div class="code">
+      <button class="copy" type="button" data-target="qs">Copy</button>
+<pre><code id="qs" class="language-julia">using NSTherm
+
+eos   = read_nscool_eos("NSCool/EOS/APR_EOS_Cat.dat"; name = "APR_Cat")
+star  = tov_for_mass(eos, 1.4)                 # R = 11.60 km
+grid  = make_grid(star; ncell = 150, rho_b = 1e10)
+
+sf = Superfluidity(n1S0 = GaussianGap(1e10, 0.8, 0.4),
+                   n3P2 = :a, p1S0 = :CCDK)
+physics = standard_physics(superfluidity = sf,
+                           envelope = PCY97Envelope(eta = 0.0))
+res = evolve(ThermalModel(grid, physics);
+             ages_yr = 10 .^ range(0, 6.5, length = 27))
+
+res.Ts_inf, res.L_photon, res.L[:neutrino]     # time series
+
+# axions; axion_prescription = :thesis gives Iwamoto's rate, as in NSCool + axions
+ax  = standard_physics(superfluidity = sf, envelope = PCY97Envelope(eta = 0.0),
+                       axion = ksvz_couplings(3e8))
+rax = evolve(ThermalModel(grid, ax); ages_yr = 10 .^ range(0, 6, length = 25))
+rax.L[:axion]                                   # axion luminosity at infinity
+write_result("run", rax)                        # run.tsv + run.toml
+
+# vortex-creep heating, J = 10^43.3 erg s, dipole spin-down
+heat = VortexCreepHeating(grid; J = 10^43.3, PPdot = 1e-15, P0 = 0.01)
+rh   = evolve(ThermalModel(grid, standard_physics(superfluidity = sf, heating = heat));
+              ages_yr = [1e5, 1e6])</code></pre>
+    </div>
+    </details>
+  </section>
+
+  <section id="validation">
+    <h2>Validation</h2>
+    <p>NSTherm is checked against NSCool, and against NSCool + axions (NSCool with an axion module implementing the same formulas), on the same stars and microphysics. The reference runs use their default time steps, as their authors run them. NSTherm is run twice: with the same time-step control, which compares the physics at equal integration error, and converged, which shows that error.</p>
+
+    <div class="gallery">
+      <figure class="side">
+        <img src="images/nscool_comparison.png" alt="Surface temperature against age for six neutron stars, NSTherm as lines and NSCool as circles" loading="lazy">
+        <figcaption><strong>Against NSCool.</strong> Six of the 26 stars of the comparison matrix (three equations of state, 1.0–2.1 M☉, three pairing models, iron and accreted envelopes), from slow to fast cooling. With NSCool's time steps the stars without direct Urca agree within about 2 % before 10 yr, 3 % during crust relaxation and 1 % in the neutrino era.</figcaption>
+      </figure>
+      <figure class="wide">
+        <img src="images/axion_buschmann2022.png" alt="Left: neutrino, axion and photon luminosities against age of a 1.0 solar-mass BSk22 star with KSVZ axions; NSTherm and NSCool plus axions, both converged, lie on top of each other, and the published curves of Buschmann et al. 2022 lie about 0.15 dex above them in the axion and neutrino luminosities. Right: the axion luminosity relative to the published curve against the time-step growth factor; both codes move together, from minus 0.13 dex at growth 1.2 to minus 0.03 dex at growth 2, and converged runs sit at minus 0.17 dex." loading="lazy">
+        <figcaption><strong>Axions: Buschmann et al. (2022), Fig. 2.</strong> BSk22 1.0 M☉, SFB neutron ¹S₀ pairing, KSVZ axions with m<sub>a</sub> = 16 meV, their axion and nucleon neutrino rates. (a) Converged, NSTherm and NSCool + axions agree within 2&nbsp;% in L<sub>a</sub> and L<sub>ν</sub>; the published curves (black, read off the figure) lie 0.15–0.18 dex higher. (b) With NSCool's time-step control both codes move together as the steps grow, and reach the published L<sub>a</sub> only with steps growing by a factor of about 2 each (NSCool's defaults are 1.2–1.4). The benchmark is in <code>benchmarks/axion_buschmann2022/</code>.</figcaption>
+      </figure>
+    </div>
+
+    <details class="panel" id="benchmarks">
+      <summary>All benchmarks <span class="hint">17 comparisons, with references and agreement</span></summary>
+    <div class="table-wrap">
+    <table class="results">
+      <thead>
+        <tr><th scope="col">Benchmark</th><th scope="col">Reference</th><th scope="col">Agreement</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>APR 1.4 M☉, no pairing</td><td>NSCool</td><td>T<sub>s</sub><sup>∞</sup> within 1.6&nbsp;% from 0.01 yr to 3 Myr</td></tr>
+        <tr><td>APR 1.4 M☉, NSCool's example pairing</td><td>NSCool</td><td>within 3&nbsp;% at all ages, 0.4&nbsp;% from 90 yr to 0.3 Myr</td></tr>
+        <tr><td>26 stars: APR, BSk21, DD2; 1.0–2.1 M☉; three pairing models; two envelopes</td><td>NSCool</td><td>stars without direct Urca: within 2.1&nbsp;% before 10 yr, 2.8&nbsp;% in crust relaxation, 0.7&nbsp;% in the neutrino era, 4.4&nbsp;% late</td></tr>
+        <tr><td>Cas A, minimal cooling with ³P₂ pairing, 1.3–1.9 M☉</td><td>NSCool, Cas A data</td><td>same T<sub>c,max</sub> within 1&nbsp;%</td></tr>
+        <tr><td>Direct Urca threshold: FSU2R, APR4, IST stars with direct Urca</td><td>converged NSTherm, NSCool</td><td>within 1.6&nbsp;% of the converged luminosity at 150 cells (NSCool: 14–24&nbsp;% spread over its zonings)</td></tr>
+        <tr><td>Modified Urca with the in-medium propagator (Shternin, Baldo &amp; Haensel 2018), APR 1.0–1.98 M☉</td><td>published estimate</td><td>R factors against quadrature to 10⁻⁷; T<sub>s</sub><sup>∞</sup> 13–15&nbsp;% lower below 1.6 M☉ (paper: 15–20&nbsp;%)</td></tr>
+        <tr><td>Nucleon rates of Bottaro, Caputo &amp; Fiorillo (2024), APR 1.0 and 1.4 M☉</td><td>published figures, NSCool + axions</td><td>emissivities within 1&nbsp;% of the paper; 10⁻⁸ (bremsstrahlung) and 10⁻⁴ (modified Urca) against NSCool + axions; L<sub>γ</sub> 1.22–1.25 times NSCool's (paper: 1.17–1.20)</td></tr>
+        <tr><td>Nucleon width approximation (Alford, Haber &amp; Zhang 2024), APR</td><td>published figures</td><td>8–15 times Friman–Maxwell along the core (paper: about 10); T⁸ below and T⁶ above the direct Urca threshold</td></tr>
+        <tr><td>Axions, KSVZ and DFSZ (Hamaguchi et al. 2018)</td><td>NSCool + axions</td><td>T<sub>s</sub> within 1.4&nbsp;%, axion channels within 4.5&nbsp;%</td></tr>
+        <tr><td>Axions, BSk22 1.0 M☉ (Buschmann et al. 2022, Fig. 2)</td><td>NSCool + axions, published curves</td><td>converged: L<sub>a</sub> within 2&nbsp;%, L<sub>γ</sub> within 3&nbsp;% of NSCool + axions; published curves reached with steps growing ×2</td></tr>
+        <tr><td>Axion emission from proton pairs (Hamaguchi, Nagata &amp; Zheng 2025)</td><td>published figures</td><td>within the digitisation; integrated emissivity +3.4&nbsp;to&nbsp;+3.7&nbsp;%</td></tr>
+        <tr><td>Density-dependent axion couplings (Springmann et al. 2025), BSk24 1.5 M☉</td><td>published values</td><td>couplings at n₀ within 0.006; emission only below n₀ weakens an f<sub>a</sub> bound by ≈&nbsp;4.5 (paper: 3–6)</td></tr>
+        <tr><td>Axion bremsstrahlung with the matrix elements of Bottaro et al. (2024)</td><td>spin traces, Fermi-surface integrals, Iwamoto's limit</td><td>nucleon brackets to 10⁻⁴; Iwamoto's rate recovered without ρ exchange for m<sub>π</sub> → 0</td></tr>
+        <tr><td>Vortex-creep heating (Fujiwara et al. 2024, Fig. 6a), APR 1.4 M☉</td><td>published curves</td><td>after 3 × 10⁵ yr band centre within 1&nbsp;%, edges within 3.6&nbsp;%; reduced model within 0.02&nbsp;% of the full solver</td></tr>
+        <tr><td>Thermal pulse (Living Review of Pons, Dehman &amp; Viganò 2026)</td><td>analytic solution</td><td>second-order convergence; within the review's 0.1&nbsp;% at 100 cells (equatorial cut from 10 t₀)</td></tr>
+        <tr><td>BSk21–25 equations of state</td><td>published fits, CompOSE tables</td><td>P, ρ, Y<sub>e</sub> to 10⁻⁶; R(1.4 M☉) within 0.016 km</td></tr>
+        <tr><td>CMF equations of state with hyperons (CompOSE)</td><td>NSCool + axions</td><td>radii within 0.04 km; cooling within 1.6&nbsp;% before 20 yr and after 2000 yr, up to 6.5&nbsp;% on direct-Urca drops</td></tr>
+      </tbody>
+    </table>
+    </div>
+    </details>
+    <p>Each benchmark folder of the repository has its result plot; the README lists every number with its age range.</p>
+    <p>During the development of this project, Claude Opus 5.5 was used to generate and document the code. All the generated code was carefully read and edited to ensure validity of the results.</p>
+
+  </section>
+
+</main>
+<!-- "On this page": filled in by site.js from the sections of the page -->
+<aside class="toc" aria-label="On this page"></aside>
+</div>
+
+<footer>
+  <p>NSTherm is written by Lorenzo Fabbri and released under the <a href="https://github.com/fabbri-lorenzo/NSTherm/blob/main/LICENSE">MIT licence</a>.</p>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

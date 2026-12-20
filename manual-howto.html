@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // set the colour theme before the page is drawn, so it does not flash:
+    // the visitor's last choice, otherwise their system setting
+    (function () {
+      var t;
+      try { t = localStorage.getItem('nstherm-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <title>Choosing the physics · NSTherm User Manual</title>
+  <meta name="description" content="Choosing the physics in NSTherm: neutrino rate prescriptions, superfluid gaps, envelopes, axion couplings, vortex-creep heating and equations of state.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="manual-howto.html">
+
+<div class="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="index.html">NSTherm</a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="code.html">Code</a></li>
+      <li><a href="manual.html" aria-current="true">User Manual</a></li>
+      <li><a href="publications.html">Publications</a></li>
+    </ul>
+    <div class="nav-tools">
+      <!-- GitHub repository: the numbers are filled in by the script at the bottom -->
+      <a class="repo" href="https://github.com/fabbri-lorenzo/NSTherm" title="Go to the repository on GitHub">
+        <svg class="repo-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12v-4"/><path d="M9 7h6"/></svg>
+        <span class="repo-text">
+          <span class="repo-name">fabbri-lorenzo/NSTherm</span>
+          <span class="repo-facts">
+            <span data-repo="version" title="Latest version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg><span class="n">v0.7.0</span></span>
+            <span data-repo="stars" title="Stars" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="n"></span><span class="sr"> stars</span></span>
+            <span data-repo="forks" title="Forks" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 11v6"/></svg><span class="n"></span><span class="sr"> forks</span></span>
+          </span>
+        </span>
+      </a>
+      <!-- light / dark theme -->
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<header class="hero page manual">
+  <div class="hero-text" id="top">
+    <p class="crumbs"><a href="manual.html">User Manual</a> <span aria-hidden="true">›</span> Chapter 5 of 8</p>
+    <h1>Choosing the physics</h1>
+    <p class="lede">The keywords of standard_physics that are used most: neutrino rates, superfluidity, envelopes, axions, heating and equations of state.</p>
+  </div>
+</header>
+
+<div class="layout manual-layout">
+<!-- chapter menu, filled in by site.js from MANUAL_CHAPTERS -->
+<nav class="manual-nav" aria-label="Chapters of the manual"></nav>
+<main>
+
+  <p>Every choice of <code>standard_physics</code> is a keyword; <code>?standard_physics</code> lists them all.</p>
+
+  <section id="rates">
+    <h2>Neutrino rates</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c12">Copy</button>
+<pre><code id="c12" class="language-julia">standard_physics(prescription = :yakovlev2001)        # or :bcf2024 (default), :nscool
+standard_physics(murca_prescription = :shternin2018)  # in-medium modified Urca
+standard_physics(urca = :nwa)                         # nucleon width approximation
+standard_physics(slow_scale = 2.0)                    # modified Urca and bremsstrahlung × 2</code></pre>
+</div>
+    <p><code>prescription</code> sets the modified Urca and nucleon bremsstrahlung rates; <code>murca_prescription</code> changes only the modified Urca. <code>urca = :nwa</code> replaces direct and modified Urca by one rate that crosses the direct Urca threshold smoothly (Alford, Haber &amp; Zhang 2024). <code>slow_scale</code> multiplies the slow processes, whose in-medium normalisation is uncertain by a factor of a few. <code>durca = false</code> and <code>crust_neutrinos = false</code> remove direct Urca and the crust processes.</p>
+  </section>
+
+  <section id="superfluidity">
+    <h2>Superfluidity</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c13">Copy</button>
+<pre><code id="c13" class="language-julia">sf = Superfluidity(n1S0 = ho15_gap(:ns, :SFB), n3P2 = :a, p1S0 = :CCDK, n3P2_type = :B)
+standard_physics(superfluidity = sf, pbf = :leinson, cv_smoothing = (n = 0.05, p = 0.05))</code></pre>
+</div>
+    <p>Gap models are <code>GaussianGap</code>, <code>KaminkerGap</code>, <code>TabulatedGap</code> or <code>NoGap()</code>; <code>n3P2_type</code> is <code>:B</code> <span class="nobr">(\(m_J = 0\))</span> or <code>:C</code>. <code>pbf</code> chooses the axial coupling of the Cooper-pair emission (<code>:leinson</code>, <code>:yakovlev2001</code>, <code>:nscool</code>, or <code>nothing</code> to leave it out). <code>cv_smoothing</code> spreads the jump of the heat capacity at <span class="nobr">\(T_c\);</span> it is needed for correct gradients with pairing.</p>
+  </section>
+
+  <section id="envelopes">
+    <h2>Envelopes</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c14">Copy</button>
+<pre><code id="c14" class="language-julia">PCY97Envelope(eta = 1e-12)                                    # iron + light elements
+BPY16Envelope(mixture = :HeC, rho_star = 1e7, rho_b = 1e10)   # diffusive binary mixtures
+IronEnvelopeGPE83()                                           # Gudmundsson, Pethick &amp; Epstein 1983</code></pre>
+</div>
+    <p>Pass the envelope with <code>standard_physics(envelope = ...)</code>. <code>PCY97Envelope</code> and <code>IronEnvelopeGPE83</code> define \(T_b\) at \(10^{10}\) g cm⁻³ and <code>BPY16Envelope</code> at its <code>rho_b</code>: the grid must end at the same density, or <code>ThermalModel</code> refuses it. <code>Blackbody()</code> and <code>Insulating()</code> are for tests.</p>
+  </section>
+
+  <section id="axions">
+    <h2>Axions</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c15">Copy</button>
+<pre><code id="c15" class="language-julia">ax = standard_physics(superfluidity = sf, axion = ksvz_couplings(3e8))   # f_a = 3e8 GeV
+model_ax = ThermalModel(grid, ax)
+rax = evolve(model_ax; ages_yr = 10 .^ range(0, 6, length = 25))
+rax.L[:axion]                         # axion luminosity at infinity
+module_luminosities(model_ax, rax)    # luminosity of each module</code></pre>
+</div>
+    <p>The couplings are <code>ksvz_couplings(fa)</code>, <code>dfsz_couplings(fa; tanβ = 10)</code> or <code>AxionCouplings(; Cn, Cp, Ce, fa)</code>; <code>axion_fa(m_a)</code> and <code>axion_mass_meV(fa)</code> convert between \(f_a\) [GeV] and the mass [meV]. <code>standard_physics</code> then adds nucleon bremsstrahlung (nn, np, pp), with superfluidity the Cooper-pair processes, and, if <span class="nobr">\(C_e \neq 0\),</span> electron bremsstrahlung in the crust.</p>
+    <p><code>axion_prescription</code> chooses the rates: <code>:bcf2024</code> (default), <code>:thesis</code> (Iwamoto's rate, as in NSCool + axions) or <code>:b22</code> (Buschmann et al. 2022). Every axion module has the channel <code>:axion</code>, so its luminosity is counted apart from the neutrinos.</p>
+  </section>
+
+  <section id="heating">
+    <h2>Heating</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c16">Copy</button>
+<pre><code id="c16" class="language-julia">heat = VortexCreepHeating(grid; J = 10^43.3, PPdot = 1e-15, P0 = 0.01)
+rh = evolve(ThermalModel(grid, standard_physics(superfluidity = sf, heating = heat));
+            ages_yr = [1e5, 1e6])</code></pre>
+</div>
+    <p>Vortex creep in the inner crust (Fujiwara et al. 2024): \(J\) [erg s] is the creep constant, and the spin-down is that of a magnetic dipole with \(P\dot P\) = <code>PPdot</code> and initial period <code>P0</code> [s]. <code>res.L_heating</code> is the heating power at infinity.</p>
+  </section>
+
+  <section id="eos">
+    <h2>Other equations of state</h2>
+<div class="code">
+  <button class="copy" type="button" data-target="c17">Copy</button>
+<pre><code id="c17" class="language-julia">eos_bsk = eos_table(BSkEOS(24))                                  # analytic BSk19–26
+eos_cmf = read_compose("path/to/CompOSE/DS_CMF1/with_crust")       # CompOSE tables
+phys_y  = standard_physics(hyperons = true)                        # hyperons, Δ isobars
+star_nscool = read_nscool_profile("NSCool/TOV/Profile/Prof_APR_Cat_1.4.dat", eos)</code></pre>
+</div>
+    <p>A CompOSE folder must hold a cold, β-equilibrated table (<code>eos.t, eos.nb, eos.yq, eos.thermo, eos.compo</code>, optionally <code>eos.micro</code>). With hyperons or Δ isobars in the composition, <code>hyperons = true</code> adds their heat capacity and the hyperon direct Urca processes. <code>read_nscool_profile</code> reads a structure computed by NSCool, to run on exactly NSCool's star.</p>
+  </section>
+
+<!-- Previous / Next, filled in by site.js -->
+<nav class="pager" aria-label="Previous and next chapter"></nav>
+</main>
+<!-- "On this page": filled in by site.js from the sections of the page -->
+<aside class="toc" aria-label="On this page"></aside>
+</div>
+
+<footer>
+  <p>NSTherm is written by Lorenzo Fabbri and released under the <a href="https://github.com/fabbri-lorenzo/NSTherm/blob/main/LICENSE">MIT licence</a>.</p>
+</footer>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
